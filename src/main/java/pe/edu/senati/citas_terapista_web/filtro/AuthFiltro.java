@@ -11,12 +11,16 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.Set;
+import pe.edu.senati.citas_terapista_web.comun.Html;
 import pe.edu.senati.citas_terapista_web.comun.Json;
 import pe.edu.senati.citas_terapista_web.comun.Sesion;
 import pe.edu.senati.citas_terapista_web.modelo.UsuarioSesion;
 
-/** Filtro: sin sesión corta la petición con 401; con un rol que no corresponde, con 403. */
-@WebFilter("/api/*")
+/**
+ * Filtro: sin sesión corta la petición con 401; con un rol que no corresponde, con 403.
+ * En las páginas (/web/*) no responde JSON: sin sesión redirige al formulario de login.
+ */
+@WebFilter({"/api/*", "/web/*"}) // ahora también cuida las páginas
 public class AuthFiltro implements Filter {
 
     /** Roles que pueden usar esta API. */
@@ -39,12 +43,22 @@ public class AuthFiltro implements Filter {
             return;
         }
         HttpSession sesion = req.getSession(false);
+        boolean pagina = req.getRequestURI().startsWith("/web/");
         if (sesion == null || sesion.getAttribute(Sesion.USUARIO) == null) {
+            if (pagina) {
+                resp.sendRedirect("/web/login"); // una persona: se le muestra el login
+                return;
+            }
             json.error(resp, 401, "Primero inicia sesión en POST /api/auth/login");
             return; // no se llama a chain.doFilter: la petición termina aquí
         }
         UsuarioSesion usuario = (UsuarioSesion) sesion.getAttribute(Sesion.USUARIO);
         if (!ROLES.contains(usuario.rol())) {
+            if (pagina) {
+                resp.setStatus(403);
+                Html.enviar(req, resp, "Acceso denegado", Html.error("Tu rol (" + usuario.rol() + ") no puede usar este módulo"));
+                return;
+            }
             json.error(resp, 403, "Tu rol (" + usuario.rol() + ") no puede usar esta API");
             return;
         }
@@ -55,6 +69,7 @@ public class AuthFiltro implements Filter {
         String ruta = req.getRequestURI();
         String metodo = req.getMethod();
         return ruta.equals("/api/auth/login")
+                || ruta.equals("/web/login")
                 || (metodo.equals("GET") && ruta.startsWith("/api/horarios"))
                 || (metodo.equals("GET") && ruta.equals("/api/estado"));
     }
