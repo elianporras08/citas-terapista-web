@@ -5,204 +5,134 @@ import java.io.PrintWriter;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import pe.edu.senati.citas_terapista_web.modelo.UsuarioSesion;
 
+/**
+ * Ayuda para escribir páginas HTML desde un Servlet: cabecera, menú, pie, estilos y un poco de JavaScript.
+ * Todo el HTML se arma con texto en Java. En la clase 4, Thymeleaf reemplaza esta clase por plantillas .html
+ */
 public final class Html {
 
-    private static final String ESTILOS = """
-            * { box-sizing: border-box; }
-            body {
-                margin: 0;
-                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-                background: #f4f6f9;
-                color: #1f2937;
-                line-height: 1.5;
-            }
-            nav {
-                background: #1e3a8a;
-                color: #ffffff;
-                padding: 0.75rem 1.5rem;
-                display: flex;
-                gap: 1.25rem;
-                align-items: center;
-                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            }
-            nav a {
-                color: #e0e7ff;
-                text-decoration: none;
-                font-weight: 500;
-                padding: 0.35rem 0.6rem;
-                border-radius: 4px;
-            }
-            nav a:hover {
-                background: #1d4ed8;
-                color: #ffffff;
-            }
-            main {
-                max-width: 1000px;
-                margin: 1.5rem auto;
-                background: #ffffff;
-                padding: 1.5rem 2rem;
-                border-radius: 8px;
-                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-            }
-            h1, h2 { color: #1e3a8a; margin-top: 0; }
-            form {
-                display: flex;
-                gap: 0.75rem;
-                align-items: center;
-                margin-bottom: 1.25rem;
-                flex-wrap: wrap;
-            }
-            input, select, button {
-                padding: 0.45rem 0.75rem;
-                border: 1px solid #cbd5e1;
-                border-radius: 4px;
-                font-size: 0.95rem;
-            }
-            button {
-                background: #2563eb;
-                color: #ffffff;
-                border-color: #2563eb;
-                cursor: pointer;
-                font-weight: 500;
-            }
-            button:hover { background: #1d4ed8; }
-            table {
-                width: 100%;
-                border-collapse: collapse;
-                margin-top: 0.75rem;
-            }
-            th, td {
-                border: 1px solid #e2e8f0;
-                padding: 0.6rem 0.75rem;
-                text-align: left;
-            }
-            th {
-                background: #eff6ff;
-                color: #1e3a8a;
-                font-weight: 600;
-            }
-            tr:nth-child(even) td { background: #f8fafc; }
-            .error {
-                background: #fee2e2;
-                color: #991b1b;
-                border: 1px solid #fecaca;
-                padding: 0.75rem 1rem;
-                border-radius: 4px;
-                margin-bottom: 1rem;
-            }
-            .ok {
-                background: #dcfce7;
-                color: #166534;
-                border: 1px solid #bbf7d0;
-                padding: 0.75rem 1rem;
-                border-radius: 4px;
-                margin-bottom: 1rem;
-            }
-            footer {
-                text-align: center;
-                color: #64748b;
-                font-size: 0.85rem;
-                margin: 2rem 0;
-            }
-            """;
+    /** Enlaces del menú: ruta y texto. */
+    private static final String[][] MENU = {
+        {"/web/inicio", "Inicio"},
+        {"/web/horarios", "Horarios"},
+        {"/web/terapistas", "Terapistas"},
+        {"/web/clientes", "Clientes"},
+        {"/web/citas", "Citas"}
+    };
 
-    private static final String SCRIPT_API = """
-            async function api(metodo, url, datos, volverA) {
-                try {
-                    const opciones = {
-                        method: metodo,
-                        credentials: 'same-origin',
-                        headers: {}
-                    };
-                    if (datos !== null && datos !== undefined) {
-                        opciones.headers['Content-Type'] = 'application/json';
-                        opciones.body = JSON.stringify(datos);
-                    }
-                    const resp = await fetch(url, opciones);
-                    if (!resp.ok) {
-                        let mensaje = 'Error ' + resp.status;
-                        try {
-                            const err = await resp.json();
-                            if (err && err.error) mensaje = err.error;
-                        } catch (e) {}
-                        alert(mensaje);
-                        return;
-                    }
-                    window.location.href = volverA || window.location.href;
-                } catch (e) {
-                    alert('Error de comunicación con el servidor');
-                }
+    private static final String ESTILOS = """
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, Arial, sans-serif; margin: 0; background: #E6E8EC; color: #162447; }
+        nav { background: #1D3B94; padding: 12px 24px; display: flex; gap: 18px; align-items: center; border-bottom: 3px solid #4A6FE3; }
+        nav a { color: #F4F6FA; text-decoration: none; font-weight: 700; letter-spacing: 0.4px; padding: 4px 8px; border-radius: 4px; transition: background 0.15s; }
+        nav a:hover { background: #2D52C4; }
+        nav .usuario { margin-left: auto; color: #C7D7FF; font-size: 14px; font-weight: 600; }
+        main { max-width: 1020px; margin: 26px auto; background: #F8F9FB; padding: 24px 30px; border: 2px solid #1D3B94; border-radius: 6px; box-shadow: 6px 6px 0 #1D3B94; }
+        h1 { margin-top: 0; color: #1D3B94; font-size: 24px; letter-spacing: 0.5px; border-bottom: 2px solid #C7D7FF; padding-bottom: 8px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 14px; background: #FFFFFF; border: 1.5px solid #1D3B94; }
+        th, td { border: 1px solid #C7D7FF; padding: 9px 10px; text-align: left; }
+        th { background: #1D3B94; color: #FFFFFF; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+        tr:nth-child(even) td { background: #F1F4FA; }
+        tr:hover td { background: #E3EAFC; }
+        label { display: block; margin-top: 12px; margin-bottom: 4px; font-weight: 700; color: #1D3B94; font-size: 14px; }
+        input, select { padding: 8px 10px; width: 100%; max-width: 360px; border: 1.5px solid #4A6FE3; border-radius: 4px; background: #FFFFFF; color: #162447; }
+        input:focus, select:focus { outline: none; border-color: #1D3B94; box-shadow: 0 0 0 3px rgba(74, 111, 227, 0.22); }
+        input[type=checkbox] { width: auto; accent-color: #1D3B94; }
+        button, .boton { background: #2D52C4; color: #FFFFFF; border: 1.5px solid #1D3B94; padding: 8px 16px; border-radius: 4px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; margin-top: 12px; box-shadow: 2px 2px 0 #1D3B94; }
+        button:hover, .boton:hover { background: #1D3B94; }
+        .peligro { background: #DC2626; border-color: #7F1D1D; box-shadow: 2px 2px 0 #7F1D1D; }
+        .peligro:hover { background: #B91C1C; }
+        .ok { background: #DCFCE7; color: #166534; padding: 10px 12px; border: 1.5px solid #166534; border-radius: 4px; font-weight: 600; }
+        .error { background: #FEE2E2; color: #991B1B; padding: 10px 12px; border: 1.5px solid #991B1B; border-radius: 4px; font-weight: 600; }
+        footer { text-align: center; color: #4B5563; font-size: 13px; margin: 22px; }
+        """;
+
+    /** fetch() para llamar a la API con PUT o DELETE (un formulario HTML solo sabe hacer GET y POST). */
+    private static final String SCRIPT = """
+        async function api(metodo, url, datos, volverA) {
+            const opciones = { method: metodo, headers: {} };
+            if (datos) {
+                opciones.headers["Content-Type"] = "application/json";
+                opciones.body = JSON.stringify(datos);
             }
-            """;
+            const r = await fetch(url, opciones);   // la cookie JSESSIONID va sola
+            if (r.ok) { location.href = volverA; return; }
+            let texto = "Error " + r.status;
+            try { texto = (await r.json()).message; } catch (e) { }
+            const caja = document.getElementById("msg");
+            caja.textContent = texto;
+            caja.className = "error";
+        }
+        function datosDe(form) {                    // formulario -> objeto para el JSON
+            const datos = Object.fromEntries(new FormData(form));
+            for (const k in datos) { if (datos[k] === "") datos[k] = null; }
+            form.querySelectorAll("input[type=checkbox]").forEach(c => datos[c.name] = c.checked);
+            return datos;
+        }
+        """;
 
     private Html() {
     }
 
-    public static void enviar(HttpServletRequest req, HttpServletResponse resp, String titulo, String cuerpo)
-            throws IOException {
-        resp.setContentType("text/html; charset=UTF-8");
+    /** Escribe la página completa: cabecera + menú + cuerpo + pie. */
+    public static void enviar(HttpServletRequest req, HttpServletResponse resp, String titulo, String cuerpo) throws IOException {
+        resp.setContentType("text/html;charset=UTF-8");
         PrintWriter out = resp.getWriter();
-        String ok = param(req, "ok");
-        String err = param(req, "error");
-
-        out.println("<!DOCTYPE html>");
-        out.println("<html lang='es'>");
-        out.println("<head>");
-        out.println("<meta charset='UTF-8'>");
-        out.println("<meta name='viewport' content='width=device-width, initial-scale=1.0'>");
-        out.println("<title>" + esc(titulo) + "</title>");
-        out.println("<style>" + ESTILOS + "</style>");
-        out.println("</head>");
-        out.println("<body>");
-        out.println("<nav>");
-        out.println("<a href='/web/inicio'>Inicio</a>");
-        out.println("<a href='/web/horarios'>Horarios</a>");
-        out.println("<a href='/web/terapistas'>Terapistas</a>");
-        out.println("<a href='/web/clientes'>Clientes</a>");
-        out.println("<a href='/web/citas'>Citas</a>");
-        out.println("</nav>");
-        out.println("<main>");
-        if (ok != null) {
-            out.println("<div class='ok'>" + esc(ok) + "</div>");
+        out.println("<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"UTF-8\">");
+        out.println("<title>" + esc(titulo) + " · citas-terapista-web</title>");
+        out.println("<style>" + ESTILOS + "</style></head><body>");
+        out.println(menu(req));
+        out.println("<main><h1>" + esc(titulo) + "</h1>");
+        if (req.getParameter("ok") != null) {
+            out.println("<p class=\"ok\">Listo: los cambios se guardaron.</p>");
         }
-        if (err != null) {
-            out.println(error(err));
-        }
+        out.println("<p id=\"msg\"></p>");
         out.println(cuerpo);
-        out.println("</main>");
-        out.println("<footer>Citas Terapista Web &middot; Módulo Terapista</footer>");
-        out.println("<script>" + SCRIPT_API + "</script>");
-        out.println("</body>");
-        out.println("</html>");
+        out.println("</main><footer>citas-terapista-web · página escrita con out.println desde un Servlet</footer>");
+        out.println("<script>" + SCRIPT + "</script></body></html>");
     }
 
+    private static String menu(HttpServletRequest req) {
+        StringBuilder sb = new StringBuilder("<nav>");
+        for (String[] enlace : MENU) {
+            sb.append("<a href=\"").append(enlace[0]).append("\">").append(enlace[1]).append("</a>");
+        }
+        HttpSession sesion = req.getSession(false);
+        Object usuario = sesion == null ? null : sesion.getAttribute(Sesion.USUARIO);
+        if (usuario instanceof UsuarioSesion u) {
+            sb.append("<span class=\"usuario\">").append(esc(u.email())).append(" (").append(esc(u.rol())).append(")</span>");
+            sb.append("<a href=\"/web/salir\">Salir</a>");
+        } else {
+            sb.append("<a class=\"usuario\" href=\"/web/login\">Iniciar sesión</a>");
+        }
+        return sb.append("</nav>").toString();
+    }
+
+    /** Escapa el texto: un nombre como <script>alert(1)</script> se muestra, no se ejecuta. */
     public static String esc(Object valor) {
         if (valor == null) {
             return "";
         }
-        return valor.toString()
-                .replace("&", "&amp;")
-                .replace("<", "&lt;")
-                .replace(">", "&gt;")
-                .replace("\"", "&quot;")
-                .replace("'", "&#39;");
+        return valor.toString().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                .replace("\"", "&quot;").replace("'", "&#39;");
     }
 
+    /** Parámetro del formulario o de la URL; null si no vino o está vacío. */
     public static String param(HttpServletRequest req, String nombre) {
         String valor = req.getParameter(nombre);
-        if (valor == null || valor.isBlank()) {
-            return null;
-        }
-        return valor.trim();
+        return valor == null || valor.isBlank() ? null : valor.trim();
     }
 
+    /** El ?id=5 de la URL; null si no vino. */
     public static Long id(HttpServletRequest req) {
         String valor = param(req, "id");
-        return (valor == null) ? null : Long.parseLong(valor);
+        return valor == null ? null : Long.valueOf(valor);
     }
 
     public static String error(String texto) {
-        return "<div class='error'>" + esc(texto) + "</div>";
+        return "<p class=\"error\">" + esc(texto) + "</p>";
     }
 }
