@@ -24,30 +24,35 @@ public final class Html {
     };
 
     private static final String ESTILOS = """
+        :root { --lila: #CFC8F3; --lila-suave: #E4DFFA; --lila-medio: #B4AAE8; --tinta: #121212; --papel: #F7F5FF; }
         * { box-sizing: border-box; }
-        body { font-family: 'Segoe UI', system-ui, Arial, sans-serif; margin: 0; background: #E6E8EC; color: #162447; }
-        nav { background: #1D3B94; padding: 12px 24px; display: flex; gap: 18px; align-items: center; border-bottom: 3px solid #4A6FE3; }
-        nav a { color: #F4F6FA; text-decoration: none; font-weight: 700; letter-spacing: 0.4px; padding: 4px 8px; border-radius: 4px; transition: background 0.15s; }
-        nav a:hover { background: #2D52C4; }
-        nav .usuario { margin-left: auto; color: #C7D7FF; font-size: 14px; font-weight: 600; }
-        main { max-width: 1020px; margin: 26px auto; background: #F8F9FB; padding: 24px 30px; border: 2px solid #1D3B94; border-radius: 6px; box-shadow: 6px 6px 0 #1D3B94; }
-        h1 { margin-top: 0; color: #1D3B94; font-size: 24px; letter-spacing: 0.5px; border-bottom: 2px solid #C7D7FF; padding-bottom: 8px; }
-        table { border-collapse: collapse; width: 100%; margin-top: 14px; background: #FFFFFF; border: 1.5px solid #1D3B94; }
-        th, td { border: 1px solid #C7D7FF; padding: 9px 10px; text-align: left; }
-        th { background: #1D3B94; color: #FFFFFF; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
-        tr:nth-child(even) td { background: #F1F4FA; }
-        tr:hover td { background: #E3EAFC; }
-        label { display: block; margin-top: 12px; margin-bottom: 4px; font-weight: 700; color: #1D3B94; font-size: 14px; }
-        input, select { padding: 8px 10px; width: 100%; max-width: 360px; border: 1.5px solid #4A6FE3; border-radius: 4px; background: #FFFFFF; color: #162447; }
-        input:focus, select:focus { outline: none; border-color: #1D3B94; box-shadow: 0 0 0 3px rgba(74, 111, 227, 0.22); }
-        input[type=checkbox] { width: auto; accent-color: #1D3B94; }
-        button, .boton { background: #2D52C4; color: #FFFFFF; border: 1.5px solid #1D3B94; padding: 8px 16px; border-radius: 4px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; margin-top: 12px; box-shadow: 2px 2px 0 #1D3B94; }
-        button:hover, .boton:hover { background: #1D3B94; }
-        .peligro { background: #DC2626; border-color: #7F1D1D; box-shadow: 2px 2px 0 #7F1D1D; }
-        .peligro:hover { background: #B91C1C; }
-        .ok { background: #DCFCE7; color: #166534; padding: 10px 12px; border: 1.5px solid #166534; border-radius: 4px; font-weight: 600; }
-        .error { background: #FEE2E2; color: #991B1B; padding: 10px 12px; border: 1.5px solid #991B1B; border-radius: 4px; font-weight: 600; }
-        footer { text-align: center; color: #4B5563; font-size: 13px; margin: 22px; }
+        body { font-family: 'Segoe UI', system-ui, Arial, sans-serif; margin: 0; color: var(--tinta);
+               background-color: var(--lila);
+               background-image: linear-gradient(rgba(18,18,18,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(18,18,18,0.07) 1px, transparent 1px);
+               background-size: 28px 28px; }
+        nav { background: var(--tinta); padding: 12px 24px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-bottom: 4px solid var(--tinta); }
+        nav a { color: var(--lila); text-decoration: none; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; font-size: 13px; padding: 6px 12px; border: 2px solid transparent; transition: all 0.15s; }
+        nav a:hover { background: var(--lila); color: var(--tinta); border-color: var(--lila); }
+        nav .usuario { margin-left: auto; color: var(--lila-suave); font-size: 13px; font-weight: 600; letter-spacing: 0.5px; text-transform: none; }
+        main { max-width: 1020px; margin: 32px auto; background: var(--papel); padding: 26px 32px; border: 3px solid var(--tinta); box-shadow: 10px 10px 0 var(--tinta); }
+        h1 { margin-top: 0; color: var(--tinta); font-family: 'Arial Black', 'Segoe UI Black', Impact, sans-serif; font-size: 34px; text-transform: uppercase; letter-spacing: 1px; line-height: 1; padding-bottom: 12px; border-bottom: 3px solid var(--tinta); }
+        table { border-collapse: collapse; width: 100%; margin-top: 16px; background: #FFFFFF; border: 3px solid var(--tinta); box-shadow: 6px 6px 0 var(--tinta); }
+        th, td { border: 1.5px solid var(--tinta); padding: 10px 12px; text-align: left; }
+        th { background: var(--tinta); color: var(--lila); font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; }
+        tr:nth-child(even) td { background: var(--lila-suave); }
+        tr:hover td { background: var(--lila); }
+        label { display: block; margin-top: 14px; margin-bottom: 5px; font-weight: 800; color: var(--tinta); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+        input, select { padding: 9px 11px; width: 100%; max-width: 360px; border: 2px solid var(--tinta); border-radius: 0; background: #FFFFFF; color: var(--tinta); font-size: 14px; }
+        input:focus, select:focus { outline: none; background: var(--lila-suave); box-shadow: 4px 4px 0 var(--tinta); }
+        input[type=checkbox] { width: auto; accent-color: var(--tinta); }
+        button, .boton { background: var(--tinta); color: var(--lila); border: 2px solid var(--tinta); padding: 9px 18px; border-radius: 0; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; text-decoration: none; display: inline-block; margin-top: 12px; box-shadow: 4px 4px 0 var(--lila-medio); transition: transform 0.1s, box-shadow 0.1s; }
+        button:hover, .boton:hover { background: var(--lila); color: var(--tinta); box-shadow: 4px 4px 0 var(--tinta); }
+        button:active, .boton:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--tinta); }
+        .peligro { background: #FFFFFF; color: #B3261E; border-color: #B3261E; box-shadow: 4px 4px 0 #B3261E; }
+        .peligro:hover { background: #B3261E; color: #FFFFFF; box-shadow: 4px 4px 0 var(--tinta); }
+        .ok { background: #E3F6E8; color: #14532D; padding: 10px 14px; border: 2px solid var(--tinta); box-shadow: 4px 4px 0 var(--tinta); font-weight: 700; }
+        .error { background: #FDE2E1; color: #8A1C17; padding: 10px 14px; border: 2px solid var(--tinta); box-shadow: 4px 4px 0 var(--tinta); font-weight: 700; }
+        footer { text-align: center; color: var(--tinta); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin: 26px; }
         """;
 
     /** fetch() para llamar a la API con PUT o DELETE (un formulario HTML solo sabe hacer GET y POST). */
