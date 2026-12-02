@@ -14,6 +14,7 @@ public class UsuarioDao {
     @PersistenceContext
     private EntityManager em;
 
+    /** JPQL con "SELECT new": arma un objeto UsuarioLogin con columnas de dos entidades. */
     public Optional<UsuarioLogin> buscarPorEmail(String email) {
         return em.createQuery("""
                 SELECT new pe.edu.senati.citas_terapista_web.modelo.UsuarioLogin(
@@ -22,7 +23,8 @@ public class UsuarioDao {
                 WHERE u.email = :email
                 """, UsuarioLogin.class)
                 .setParameter("email", email)
-                .getResultStream()
+                .getResultList()   // lee todo de una vez (getResultStream fallaba sin transacción)
+                .stream()
                 .findFirst();
     }
 }
