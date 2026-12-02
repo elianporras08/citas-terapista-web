@@ -2,23 +2,46 @@ package pe.edu.senati.citas_terapista_web.modelo;
 
 import java.time.LocalTime;
 
-/** Una fila de la tabla horarios. */
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+/** Entidad JPA: la clase Horario de la clase 1, ahora unida a la tabla horarios con anotaciones. */
+@Entity
+@Table(name = "horarios")
 public class Horario {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // el id lo genera la base (AUTO_INCREMENT)
     private Long id;
+
+    @Column(nullable = false)
     private Long terapistaId;
+
+    @Column(nullable = false)
     private Integer diaSemana;
+
+    @Column(nullable = false)
     private LocalTime horaInicio;
+
+    @Column(nullable = false)
     private LocalTime horaFin;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+
     public Long getTerapistaId() { return terapistaId; }
     public void setTerapistaId(Long terapistaId) { this.terapistaId = terapistaId; }
+
     public Integer getDiaSemana() { return diaSemana; }
     public void setDiaSemana(Integer diaSemana) { this.diaSemana = diaSemana; }
+
     public LocalTime getHoraInicio() { return horaInicio; }
     public void setHoraInicio(LocalTime horaInicio) { this.horaInicio = horaInicio; }
+
     public LocalTime getHoraFin() { return horaFin; }
     public void setHoraFin(LocalTime horaFin) { this.horaFin = horaFin; }
 }
