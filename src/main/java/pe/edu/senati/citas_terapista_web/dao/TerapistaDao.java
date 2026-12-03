@@ -11,7 +11,6 @@ import jakarta.persistence.PersistenceContext;
 import pe.edu.senati.citas_terapista_web.modelo.Servicio;
 import pe.edu.senati.citas_terapista_web.modelo.Terapista;
 
-/** DAO: todo el acceso a datos de la tabla terapistas está aquí y en ningún otro lugar. */
 @Repository
 public class TerapistaDao {
 
@@ -29,15 +28,15 @@ public class TerapistaDao {
         return Optional.ofNullable(em.find(Terapista.class, id));
     }
 
-    /** UPDATE: devuelve false si no existía ese id. */
     @Transactional
     public boolean actualizar(Long id, Terapista x) {
-        Terapista t = em.find(Terapista.class, id);
-        if (t == null) {
+        Terapista actual = em.find(Terapista.class, id);
+        if (actual == null) {
             return false;
         }
-        t.setTelefono(x.getTelefono());
-        t.setActivo(x.getActivo());
+        actual.setTelefono(x.getTelefono());
+        actual.setActivo(x.getActivo());
+        em.flush();
         return true;
     }
 
