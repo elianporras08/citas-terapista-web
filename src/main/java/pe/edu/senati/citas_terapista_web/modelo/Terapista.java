@@ -1,19 +1,24 @@
 package pe.edu.senati.citas_terapista_web.modelo;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
-/** Entidad JPA: la clase Terapista de la clase 1, ahora unida a la tabla terapistas con anotaciones. */
 @Entity
 @Table(name = "terapistas")
 public class Terapista {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // el id lo genera la base (AUTO_INCREMENT)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false, length = 60)
@@ -30,6 +35,14 @@ public class Terapista {
 
     @Column(nullable = false)
     private Boolean activo;
+
+    @ManyToMany
+    @JoinTable(
+        name = "terapista_servicios",
+        joinColumns = @JoinColumn(name = "terapista_id"),
+        inverseJoinColumns = @JoinColumn(name = "servicio_id")
+    )
+    private Set<Servicio> servicios = new HashSet<>();
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -48,4 +61,7 @@ public class Terapista {
 
     public Boolean getActivo() { return activo; }
     public void setActivo(Boolean activo) { this.activo = activo; }
+
+    public Set<Servicio> getServicios() { return servicios; }
+    public void setServicios(Set<Servicio> servicios) { this.servicios = servicios; }
 }
