@@ -4,90 +4,55 @@ import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+/** Los ids de la clase 2 ahora son objetos: cita.getCliente() */
 @Entity
 @Table(name = "citas")
 public class Cita {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // el id lo genera la base (AUTO_INCREMENT)
     private Long id;
 
-    @Column(name = "cliente_id")
-    private Long clienteId;
-
-    @Column(name = "terapista_id")
-    private Long terapistaId;
-
-    @Column(name = "servicio_id")
-    private Long servicioId;
-
-    @Column(name = "hora_programada")
+    @Column(name = "hora_programada", nullable = false)
     private LocalDateTime horaProgramada;
 
-    @Column(name = "estado")
+    @Column(nullable = false)
     private String estado;
 
-    @Column(name = "valoracion")
     private Integer valoracion;
 
-    public Long getId() {
-        return id;
-    }
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) // muchos citas -> un cliente
+    @JoinColumn(name = "cliente_id")
+    private Cliente cliente;
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) // muchos citas -> un terapista
+    @JoinColumn(name = "terapista_id")
+    private Terapista terapista;
 
-    public Long getClienteId() {
-        return clienteId;
-    }
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) // muchos citas -> un servicio
+    @JoinColumn(name = "servicio_id")
+    private Servicio servicio;
 
-    public void setClienteId(Long clienteId) {
-        this.clienteId = clienteId;
-    }
-
-    public Long getTerapistaId() {
-        return terapistaId;
-    }
-
-    public void setTerapistaId(Long terapistaId) {
-        this.terapistaId = terapistaId;
-    }
-
-    public Long getServicioId() {
-        return servicioId;
-    }
-
-    public void setServicioId(Long servicioId) {
-        this.servicioId = servicioId;
-    }
-
-    public LocalDateTime getHoraProgramada() {
-        return horaProgramada;
-    }
-
-    public void setHoraProgramada(LocalDateTime horaProgramada) {
-        this.horaProgramada = horaProgramada;
-    }
-
-    public String getEstado() {
-        return estado;
-    }
-
-    public void setEstado(String estado) {
-        this.estado = estado;
-    }
-
-    public Integer getValoracion() {
-        return valoracion;
-    }
-
-    public void setValoracion(Integer valoracion) {
-        this.valoracion = valoracion;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public LocalDateTime getHoraProgramada() { return horaProgramada; }
+    public void setHoraProgramada(LocalDateTime horaProgramada) { this.horaProgramada = horaProgramada; }
+    public String getEstado() { return estado; }
+    public void setEstado(String estado) { this.estado = estado; }
+    public Integer getValoracion() { return valoracion; }
+    public void setValoracion(Integer valoracion) { this.valoracion = valoracion; }
+    public Cliente getCliente() { return cliente; }
+    public void setCliente(Cliente cliente) { this.cliente = cliente; }
+    public Terapista getTerapista() { return terapista; }
+    public void setTerapista(Terapista terapista) { this.terapista = terapista; }
+    public Servicio getServicio() { return servicio; }
+    public void setServicio(Servicio servicio) { this.servicio = servicio; }
 }
