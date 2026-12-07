@@ -6,6 +6,7 @@
 <main>
     <div class="titulo">
         <h1>Clientes</h1>
+        <a class="boton" th:href="@{/clientes/resumen}">Resumen</a>   <!-- reto 4 -->
     </div>
     <!-- Formulario GET: el filtro viaja en la URL (/clientes?dni=...) -->
     <form class="filtro" th:action="@{/clientes}" method="get">
