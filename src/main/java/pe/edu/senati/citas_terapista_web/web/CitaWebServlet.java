@@ -3,7 +3,6 @@ package pe.edu.senati.citas_terapista_web.web;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.List;
 
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -11,8 +10,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import pe.edu.senati.citas_terapista_web.comun.Html;
 import pe.edu.senati.citas_terapista_web.dao.CitaDao;
-import pe.edu.senati.citas_terapista_web.modelo.Cita;
+import pe.edu.senati.citas_terapista_web.dto.CitaDTO;
 
+/**
+ * Páginas de citas escritas con out.println (sin Thymeleaf):
+ * GET /web/citas?fecha=... lista con filtro (clase 3: con el DTO)
+ */
 @WebServlet("/web/citas")
 public class CitaWebServlet extends HttpServlet {
 
@@ -27,56 +30,33 @@ public class CitaWebServlet extends HttpServlet {
         try {
             lista(req, resp);
         } catch (NumberFormatException | DateTimeParseException e) {
-            Html.enviar(req, resp, "Citas", Html.error("Formato de fecha inválido. Usa AAAA-MM-DD."));
+            Html.enviar(req, resp, "Citas", Html.error("Revisa el filtro: el número o la fecha no tiene un formato válido"));
         }
     }
 
+    /** Clase 3: el DAO devuelve CitaDTO, con nombres en lugar de ids. Solo cambian los getters: cita.cliente() en vez de cita.getClienteId(). */
     private void lista(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        String paramFecha = Html.param(req, "fecha");
-        LocalDate filtro = (paramFecha == null) ? LocalDate.now() : LocalDate.parse(paramFecha);
-        List<Cita> citas = dao.listar(filtro);
-
+        LocalDate filtro = Html.param(req, "fecha") == null ? LocalDate.now()
+                : LocalDate.parse(Html.param(req, "fecha"));
         StringBuilder html = new StringBuilder();
-        html.append("<h1>Citas</h1>");
-        html.append("<form method='get' action='/web/citas'>");
-        html.append("<label>Día</label> ");
-        html.append("<input type='date' name='fecha' value='").append(Html.esc(filtro.toString())).append("'> ");
-        html.append("<button type='submit'>Ver ese día</button>");
-        html.append("</form>");
-
-        html.append("<table>");
-        html.append("<thead><tr>")
-                .append("<th>Id</th>")
-                .append("<th>Cliente</th>")
-                .append("<th>Terapista</th>")
-                .append("<th>Servicio</th>")
-                .append("<th>Fecha y hora</th>")
-                .append("<th>Estado</th>")
-                .append("<th>Valoración</th>")
-                .append("<th>Acción</th>")
-                .append("</tr></thead>");
-        html.append("<tbody>");
-
-        for (Cita cita : citas) {
-            html.append("<tr>");
-            html.append("<td>").append(Html.esc(String.valueOf(cita.getId()))).append("</td>");
-            html.append("<td>").append(Html.esc(String.valueOf(cita.getClienteId()))).append("</td>");
-            html.append("<td>").append(Html.esc(String.valueOf(cita.getTerapistaId()))).append("</td>");
-            html.append("<td>").append(Html.esc(String.valueOf(cita.getServicioId()))).append("</td>");
-            html.append("<td>").append(Html.esc(String.valueOf(cita.getHoraProgramada()))).append("</td>");
-            html.append("<td>").append(Html.esc(cita.getEstado())).append("</td>");
-            html.append("<td>").append(cita.getValoracion() == null ? "" : Html.esc(String.valueOf(cita.getValoracion()))).append("</td>");
-            if ("RESERVADA".equals(cita.getEstado())) {
-                html.append("<td><button type='button' onclick=\"api('PUT', '/api/citas/")
-                        .append(cita.getId())
-                        .append("/atender', null, location.href)\">Atender</button></td>");
-            } else {
-                html.append("<td></td>");
-            }
-            html.append("</tr>");
+        html.append("<form method=\"get\"><label>Día</label><input type=\"date\" name=\"fecha\" value=\""
+                + filtro + "\"><button>Ver ese día</button></form>");
+        html.append("<table><tr><th>Id</th><th>Fecha y hora</th><th>Estado</th><th>Valoración</th><th>Cliente</th><th>Terapista</th><th>Servicio</th><th>Acción</th></tr>");
+        for (CitaDTO cita : dao.listar(filtro)) {
+            html.append("<tr><td>" + cita.id() + "</td>"
+                    + "<td>" + Html.esc(cita.horaProgramada()) + "</td>"
+                    + "<td>" + Html.esc(cita.estado()) + "</td>"
+                    + "<td>" + Html.esc(cita.valoracion()) + "</td>"
+                    + "<td>" + Html.esc(cita.cliente()) + "</td>"
+                    + "<td>" + Html.esc(cita.terapista()) + "</td>"
+                    + "<td>" + Html.esc(cita.servicio()) + "</td>"
+                    + "<td>" + ("RESERVADA".equals(cita.estado())
+                            ? "<button onclick=\"api('PUT', '/api/citas/" + cita.id() + "/atender', null, location.href)\">Atender</button>"
+                            : "")
+                    + "</td>"
+                    + "</tr>");
         }
-
-        html.append("</tbody></table>");
+        html.append("</table>");
         Html.enviar(req, resp, "Citas", html.toString());
     }
 }
