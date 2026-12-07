@@ -7,7 +7,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** GET / : comprueba que la aplicación está viva y con qué perfil arrancó (estilo Spring, para comparar con los Servlets). */
+/** GET /api/info : comprueba que la aplicación está viva y con qué perfil arrancó. */
 @RestController
 public class InicioController {
 
@@ -17,7 +17,7 @@ public class InicioController {
         this.env = env;
     }
 
-    @GetMapping("/")
+    @GetMapping("/api/info")
     public Map<String, String> inicio() {
         Map<String, String> datos = new LinkedHashMap<>();
         datos.put("proyecto", "citas-terapista-web");

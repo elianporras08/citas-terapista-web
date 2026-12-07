@@ -1,0 +1,60 @@
+package pe.edu.senati.citas_terapista_web.web;
+
+import jakarta.validation.Valid;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import pe.edu.senati.citas_terapista_web.dto.AntecedenteForm;
+import pe.edu.senati.citas_terapista_web.service.ClienteService;
+
+/** Páginas de clientes (base para el Integrante 3). */
+@Controller
+@RequestMapping("/clientes")
+public class ClientePaginaController {
+
+    private final ClienteService service;
+
+    public ClientePaginaController(ClienteService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    public String lista(@RequestParam(required = false) String dni, Model model) {
+        model.addAttribute("clientes", service.listar(dni));
+        model.addAttribute("dni", dni);
+        return "clientes/lista";
+    }
+
+    @GetMapping("/{id}")
+    public String detalle(@PathVariable Long id, Model model) {
+        cargarDetalle(id, model);
+        model.addAttribute("form", new AntecedenteForm());
+        return "clientes/detalle";
+    }
+
+    @PostMapping("/{id}/antecedentes")
+    public String agregarAntecedente(@PathVariable Long id,
+            @Valid @ModelAttribute("form") AntecedenteForm form, BindingResult errores,
+            Model model, RedirectAttributes redirect) {
+        if (errores.hasErrors()) {
+            cargarDetalle(id, model);
+            return "clientes/detalle";
+        }
+        service.agregarAntecedente(id, form);
+        redirect.addFlashAttribute("mensaje", "Guardado");
+        return "redirect:/clientes/" + id;
+    }
+
+    private void cargarDetalle(Long id, Model model) {
+        model.addAttribute("x", service.buscar(id));
+        model.addAttribute("antecedentes", service.antecedentes(id));
+    }
+}

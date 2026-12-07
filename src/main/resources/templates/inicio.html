@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Inicio')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <h1>Módulo Terapista</h1>
+    <p th:if="${usuario != null}">
+        Sesión iniciada como <b th:text="${usuario.email()}">correo</b> (<span th:text="${usuario.rol()}">ROL</span>).
+    </p>
+    <ul>
+        <li><a th:href="@{/horarios}">Horarios</a></li>
+        <li><a th:href="@{/terapistas}">Terapistas</a></li>
+        <li><a th:href="@{/clientes}">Clientes</a></li>
+        <li><a th:href="@{/citas}">Citas</a></li>
+        <li><a th:href="@{/hibernate}">Hibernate</a></li>
+    </ul>
+</main>
+</body>
+</html>

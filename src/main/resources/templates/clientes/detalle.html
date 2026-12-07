@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Cliente')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <h1>Cliente <span th:text="${x.id}">1</span></h1>
+    <table class="ficha">
+        <tr><th>Nombres</th><td th:text="${x.nombres != null ? x.nombres : '-'}">-</td></tr>
+        <tr><th>Apellidos</th><td th:text="${x.apellidos != null ? x.apellidos : '-'}">-</td></tr>
+        <tr><th>DNI</th><td th:text="${x.dni != null ? x.dni : '-'}">-</td></tr>
+        <tr><th>Fecha de nacimiento</th><td th:text="${x.fechaNacimiento == null ? '-' : #temporals.format(x.fechaNacimiento, 'dd/MM/yyyy')}">-</td></tr>
+        <tr><th>Teléfono</th><td th:text="${x.telefono != null ? x.telefono : '-'}">-</td></tr>
+        <tr><th>Correo</th><td th:text="${x.correo != null ? x.correo : '-'}">-</td></tr>
+    </table>
+
+    <h2>Antecedentes</h2>
+    <table>
+        <thead><tr><th>Fecha</th><th>Descripción</th></tr></thead>
+        <tbody>
+        <tr th:each="a : ${antecedentes}">
+            <td th:text="${a.fecha() == null ? '-' : #temporals.format(a.fecha(), 'dd/MM/yyyy')}">-</td>
+            <td th:text="${a.descripcion()}">-</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(antecedentes)}"><td colspan="2">Sin antecedentes.</td></tr>
+        </tbody>
+    </table>
+
+    <h2>Agregar antecedente</h2>
+    <form th:action="@{/clientes/{id}/antecedentes(id=${x.id})}" th:object="${form}" method="post">
+        <label>Fecha (opcional, vacía = hoy)</label>
+        <input type="date" th:field="*{fecha}">
+        <p class="error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}">Error</p>
+        <label>Descripción</label>
+        <textarea th:field="*{descripcion}" rows="3" placeholder="Alergias, cirugías, lesiones..."></textarea>
+        <p class="error" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}">Error</p>
+        <p style="margin-top: 14px;">
+            <button type="submit" class="boton">Guardar</button>
+            <a th:href="@{/clientes}">Volver</a>
+        </p>
+    </form>
+</main>
+</body>
+</html>

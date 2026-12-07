@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Horarios')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <h1>Horarios</h1>
+    <form class="filtro" th:action="@{/horarios}" method="get">
+        <input type="number" name="terapistaId" th:value="${terapistaId}" placeholder="Id del terapista">
+        <button type="submit" class="boton">Ver</button>
+        <a th:href="@{/horarios}">Limpiar</a>
+    </form>
+    <table>
+        <thead><tr><th>Id</th><th>Terapista</th><th>Día</th><th>Inicio</th><th>Fin</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="h : ${horarios}">
+            <td th:text="${h.id}">1</td>
+            <td th:text="${h.terapistaId}">1</td>
+            <td th:text="${h.diaSemana}">1</td>
+            <td th:text="${h.horaInicio}">08:00</td>
+            <td th:text="${h.horaFin}">14:00</td>
+            <td><a th:href="@{/horarios/{id}/editar(id=${h.id})}">Editar</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(horarios)}"><td colspan="6">No se encontraron registros.</td></tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

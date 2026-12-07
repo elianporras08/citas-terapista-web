@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Editar horario')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <h1>Editar horario <span th:text="${x.id}">1</span></h1>
+    <form th:action="@{/horarios/{id}(id=${x.id})}" method="post">
+        <label>Terapista ID</label>
+        <input type="number" name="terapistaId" th:value="${x.terapistaId}" required>
+        <label>Día de semana (1-7)</label>
+        <input type="number" name="diaSemana" min="1" max="7" th:value="${x.diaSemana}" required>
+        <label>Hora de inicio</label>
+        <input type="time" name="horaInicio" th:value="${x.horaInicio}" required>
+        <label>Hora de fin</label>
+        <input type="time" name="horaFin" th:value="${x.horaFin}" required>
+        <p style="margin-top: 14px;">
+            <button type="submit" class="boton">Guardar</button>
+            <a th:href="@{/horarios}">Volver</a>
+        </p>
+    </form>
+</main>
+</body>
+</html>

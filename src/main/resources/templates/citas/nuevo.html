@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Nueva cita')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <h1>Nueva cita</h1>
+    <form th:action="@{/citas}" th:object="${form}" method="post">
+        <div class="aviso error" th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" style="margin: 0;">Error</p>
+        </div>
+        <label>Cliente</label>
+        <select th:field="*{clienteId}">
+            <option value="">-- Elige un cliente --</option>
+            <option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.nombres + ' ' + c.apellidos}"></option>
+        </select>
+        <p class="error" th:if="${#fields.hasErrors('clienteId')}" th:errors="*{clienteId}">Error</p>
+
+        <label>Terapista</label>
+        <select th:field="*{terapistaId}">
+            <option value="">-- Elige un terapista --</option>
+            <option th:each="t : ${terapistas}" th:value="${t.id}" th:text="${t.nombres + ' ' + t.apellidos}"></option>
+        </select>
+        <p class="error" th:if="${#fields.hasErrors('terapistaId')}" th:errors="*{terapistaId}">Error</p>
+
+        <label>Servicio (ID)</label>
+        <input type="number" th:field="*{servicioId}" min="1" placeholder="Ej: 1">
+        <p class="error" th:if="${#fields.hasErrors('servicioId')}" th:errors="*{servicioId}">Error</p>
+
+        <label>Fecha y hora</label>
+        <input type="datetime-local" th:field="*{horaProgramada}">
+        <p class="error" th:if="${#fields.hasErrors('horaProgramada')}" th:errors="*{horaProgramada}">Error</p>
+
+        <p style="margin-top: 14px;">
+            <button type="submit" class="boton">Guardar</button>
+            <a th:href="@{/citas}">Cancelar</a>
+        </p>
+    </form>
+</main>
+</body>
+</html>
