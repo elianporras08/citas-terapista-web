@@ -35,6 +35,10 @@ public class TerapistaService {
     }
 
     public void agregarServicio(Long id, Long servicioId) {
+        // servicios es un Set: agregar uno que ya tiene no hace INSERT ni da error, por eso se revisa antes
+        if (dao.servicios(id).stream().anyMatch(s -> s.getId().equals(servicioId))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ese terapista ya tiene ese servicio");
+        }
         try {
             if (!dao.agregarServicio(id, servicioId)) {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el terapista o el servicio");
