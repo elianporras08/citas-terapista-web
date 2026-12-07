@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.dao.DataIntegrityViolationException;
 import pe.edu.senati.citas_terapista_web.comun.Json;
 import pe.edu.senati.citas_terapista_web.dao.ClienteDao;
+import pe.edu.senati.citas_terapista_web.dto.AntecedenteDTO;
 import pe.edu.senati.citas_terapista_web.modelo.Cliente;
 
 /**
@@ -15,6 +16,9 @@ import pe.edu.senati.citas_terapista_web.modelo.Cliente;
  * GET  /api/clientes?dni=...
  * GET  /api/clientes/{id}
  * POST /api/clientes
+ * GET  /api/clientes/resumen               NUEVO
+ * GET  /api/clientes/{id}/antecedentes     NUEVO
+ * POST /api/clientes/{id}/antecedentes     NUEVO
  */
 @WebServlet("/api/clientes/*")
 public class ClienteServlet extends HttpServlet {
@@ -30,10 +34,22 @@ public class ClienteServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) {
         try {
+            if ("/resumen".equals(req.getPathInfo())) {
+                json.enviar(resp, 200, dao.resumen());
+                return;
+            }
             Long id = json.idDeRuta(req);
             if (id == null) {
                 String filtro = req.getParameter("dni");
                 json.enviar(resp, 200, dao.listar(filtro));
+                return;
+            }
+            if ("antecedentes".equals(json.subruta(req))) {
+                if (dao.buscar(id).isEmpty()) {
+                    json.error(resp, 404, "No existe el cliente " + id);
+                } else {
+                    json.enviar(resp, 200, dao.antecedentes(id));
+                }
                 return;
             }
             dao.buscar(id).ifPresentOrElse(
@@ -47,6 +63,15 @@ public class ClienteServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) {
         try {
+            Long id = json.idDeRuta(req);
+            if (id != null && "antecedentes".equals(json.subruta(req))) {
+                AntecedenteDTO datos = json.leer(req, AntecedenteDTO.class);
+                validarAntecedente(datos);
+                dao.agregarAntecedente(id, datos).ifPresentOrElse(
+                        a -> json.enviar(resp, 201, a),
+                        () -> json.error(resp, 404, "No existe el cliente " + id));
+                return;
+            }
             Cliente cliente = json.leer(req, Cliente.class);
             validar(cliente);
             json.enviar(resp, 201, dao.crear(cliente));
@@ -91,6 +116,18 @@ public class ClienteServlet extends HttpServlet {
         }
         if (cliente.getCorreo() != null && !cliente.getCorreo().matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
             throw new IllegalArgumentException("Correo: no es un correo válido");
+        }
+    }
+
+    private void validarAntecedente(AntecedenteDTO datos) {
+        if (datos.fecha() != null && datos.fecha().isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Fecha (vacía = hoy): no puede ser futura");
+        }
+        if (datos.descripcion() == null || datos.descripcion().isBlank()) {
+            throw new IllegalArgumentException("Falta el campo Descripción");
+        }
+        if (datos.descripcion() != null && datos.descripcion().length() > 2000) {
+            throw new IllegalArgumentException("Descripción: máximo 2000 caracteres");
         }
     }
 }
