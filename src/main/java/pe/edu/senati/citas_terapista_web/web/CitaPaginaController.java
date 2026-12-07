@@ -1,6 +1,7 @@
 package pe.edu.senati.citas_terapista_web.web;
 
 import java.time.LocalDate;
+import java.util.List;   // reto 4
 
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -19,6 +20,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pe.edu.senati.citas_terapista_web.dao.ClienteDao;
 import pe.edu.senati.citas_terapista_web.dao.TerapistaDao;
 import pe.edu.senati.citas_terapista_web.dto.CitaForm;
+import pe.edu.senati.citas_terapista_web.dto.ReporteDTO;   // reto 4
 import pe.edu.senati.citas_terapista_web.service.CitaService;
 
 /** Páginas de citas (base para el Integrante 4). */
@@ -83,5 +85,18 @@ public class CitaPaginaController {
     private void cargarListas(Model model) {
         model.addAttribute("clientes", clienteDao.listar(null));
         model.addAttribute("terapistas", terapistaDao.listar(true));
+    }
+
+    /**
+     * Reto 4 · GET /citas/reporte: el reporte con SQL nativo, en una tabla con barras.
+     * El controlador calcula el máximo; la plantilla dibuja cada barra con th:style.
+     */
+    @GetMapping("/reporte")
+    public String reporte(Model model) {
+        List<ReporteDTO> filas = service.reporte();
+        long maximo = filas.stream().mapToLong(ReporteDTO::cantidad).max().orElse(1);
+        model.addAttribute("filas", filas);
+        model.addAttribute("maximo", Math.max(maximo, 1));
+        return "citas/reporte";
     }
 }
