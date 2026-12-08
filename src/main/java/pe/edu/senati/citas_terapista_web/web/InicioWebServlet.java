@@ -36,12 +36,12 @@ public class InicioWebServlet extends HttpServlet {
         }
 
         html.append("<h2>Páginas del sistema</h2>");
-        html.append("<ul>");
-        html.append("<li><a href='/web/horarios'>Horarios</a></li>");
-        html.append("<li><a href='/web/terapistas'>Terapistas</a></li>");
-        html.append("<li><a href='/web/clientes'>Clientes</a></li>");
-        html.append("<li><a href='/web/citas'>Citas</a></li>");
-        html.append("</ul>");
+        html.append("<div style='display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px'>");
+        html.append("<a class='boton' href='/web/horarios'>Horarios</a>");
+        html.append("<a class='boton' href='/web/terapistas'>Terapistas</a>");
+        html.append("<a class='boton' href='/web/clientes'>Clientes</a>");
+        html.append("<a class='boton' href='/web/citas'>Citas</a>");
+        html.append("</div>");
 
         html.append("<h2>Estado de la aplicación</h2>");
         html.append("<table>");
