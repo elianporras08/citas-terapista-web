@@ -24,7 +24,6 @@ public class InicioWebServlet extends HttpServlet {
         AtomicInteger activas = (AtomicInteger) getServletContext().getAttribute("sesionesActivas");
 
         StringBuilder html = new StringBuilder();
-        html.append("<h1>Módulo Terapista</h1>");
 
         if (usuario == null) {
             html.append("<p>Aún no has iniciado sesión. <a href='/web/login'>Iniciar sesión</a></p>");
